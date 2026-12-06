@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>chiaki-ng DLSS 5: setup guide</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 16mm 15mm; }
+  :root { --ink:#1b1f24; --mute:#5b6470; --line:#d9dee5; --soft:#f3f5f8; --acc:#0b6bcb; --nv:#4f8a10; --amd:#c4262e; --warnbg:#fff6e0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin:0; color:var(--ink); background:#fff; font: 10pt/1.45 "Segoe UI", "Segoe UI Variable", Arial, sans-serif; }
+  h1 { font-size: 23pt; line-height:1.15; margin: 0 0 4px; letter-spacing: -0.3px; }
+  h2 { font-size: 14pt; margin: 20px 0 6px; padding-top: 6px; border-top: 2px solid var(--ink); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 14px 0 4px; break-after: avoid; }
+  h2 .n { color: var(--acc); margin-right: 6px; }
+  p { margin: 5px 0; }
+  ul, ol { margin: 4px 0 6px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  code, .k { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.8pt; background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; white-space: nowrap; }
+  pre { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.8pt; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px; margin: 6px 0; white-space: pre-wrap; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: 9.3pt; break-inside: avoid; }
+  tr { break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 3px 7px; border-bottom: 1px solid var(--line); }
+  th { background: var(--soft); font-weight: 600; border-bottom: 1px solid #b9c1cc; }
+  td.c, th.c { text-align: center; }
+  .cover { padding-bottom: 4px; margin-bottom: 4px; }
+  .sub { font-size: 11pt; color: var(--mute); margin: 2px 0 8px; }
+  .meta { font-size: 9pt; color: var(--mute); }
+  .tag { display:inline-block; font-size: 8pt; font-weight: 700; padding: 1px 6px; border-radius: 9px; color: #fff; vertical-align: 1px; }
+  .tag.nv { background: var(--nv); } .tag.amd { background: var(--amd); }
+  .box { border: 1px solid var(--line); border-left: 4px solid var(--acc); background: #f7fafd; padding: 6px 10px; margin: 8px 0; break-inside: avoid; }
+  .box.warn { border-left-color: #d89b00; background: var(--warnbg); }
+  .box p:first-child { margin-top: 0; } .box p:last-child { margin-bottom: 0; }
+  figure { margin: 8px 0; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 4px; }
+  figcaption { font-size: 8.8pt; color: var(--mute); margin-top: 3px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 26px; margin: 5px 0; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 18px; }
+  .toc { columns: 2; font-size: 9.5pt; margin: 8px 0 0; padding-left: 18px; }
+  .small { font-size: 8.8pt; color: var(--mute); }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>chiaki-ng DLSS 5: setup guide</h1>
+  <div class="sub">PS5 Remote Play with DLSS 5 neural rendering, upscaling to 4K and frame generation up to 4x, on <span class="tag nv">NVIDIA RTX</span> and <span class="tag amd">AMD Radeon</span> cards (through NeuralHub).</div>
+  <div class="meta">chiaki-ng 1.10.0-dlss5.7 · updated 21 Nov 2026 · tested on an RTX 5090 and an RX 9070 XT, and with the test tool on an RTX 3070 (DLSS 5, and DLSS FG through Streamline with MFG Unlocker)</div>
+  <ol class="toc">
+    <li>What this build adds</li>
+    <li>What you need</li>
+    <li>Downloads</li>
+    <li>Setup on AMD</li>
+    <li>Setup on NVIDIA</li>
+    <li>Turning the features on</li>
+    <li>While streaming</li>
+    <li>4x frame generation</li>
+    <li>Measured cost</li>
+    <li>Troubleshooting</li>
+    <li>Licences</li>
+  </ol>
+</div>
+
+<h2><span class="n">1</span>What this build adds</h2>
+<p>chiaki-ng is an open-source PS5/PS4 Remote Play client. This build adds a D3D12 bridge so that DLSS features run on the streamed picture: on NVIDIA through the driver, on AMD through NeuralHub (separate software by danielblnc that runs the DLSS networks on AMD cards).</p>
+<table>
+  <tr><th>Feature</th><th><span class="tag nv">NVIDIA RTX</span></th><th><span class="tag amd">AMD Radeon</span></th></tr>
+  <tr><td>DLSS 5 neural rendering on the stream</td><td>Yes (needs <code>nvngx_dlssnr.dll</code>)</td><td>Yes, NeuralHub runs DLSS-NR</td></tr>
+  <tr><td>Upscaling toward the window (1080p → 4K)</td><td>DLSS Super Resolution (bundled)</td><td>The driver's FSR 4, or NeuralHub's DLSS-SR</td></tr>
+  <tr><td>Frame generation</td><td>DLSS FG: 2x on RTX 40, up to 4x on RTX 50. RTX 20/30: DLSS FG with MFG Unlocker (through Streamline; RTX 3070: 2x at 1080p, 4x at 720p), or Flow FG, 2x to 4x</td><td>DLSS FG through D3D12 (NeuralHub): 2x to 4x</td></tr>
+  <tr><td>Panel while streaming</td><td>chiaki-ng's RTX settings panel (End or the on-screen button)</td><td>NeuralHub's own panel as in games (End), and the RTX settings panel (on-screen button)</td></tr>
+  <tr><td>HDR streams</td><td>Yes</td><td>Yes</td></tr>
+  <tr><td>RTX Video Super Resolution</td><td>Yes (download the runtime in Settings)</td><td>No</td></tr>
+</table>
+<!--COMPARE-->
+
+<h2><span class="n">2</span>What you need</h2>
+<ul>
+  <li><b>PC:</b> 64-bit Windows: 10 or 11 with an NVIDIA card, Windows 11 with an AMD card (NeuralHub needs it). A PS5 (or PS4) with Remote Play turned on, ideally on a wired network.</li>
+  <li><b><span class="tag nv">NVIDIA</span></b> An RTX card with driver 610 or newer (tested with 621.14, and with 610.88 on an RTX 3070). DLSS 5 needs NVIDIA's <code>nvngx_dlssnr.dll</code> (DLSS NR 310.9.16). It is not in the public DLSS SDK, so chiaki-ng does not ship it; the setup kit finds a copy on your PC or downloads one (section 5A). Without it, DLSS FG, DLSS SR and RTX VSR still work.</li>
+  <li><b><span class="tag amd">AMD</span></b> A Radeon card that NeuralHub supports, on Windows 11: RX 9000 and RX 7000 get every feature, RX 6000 only DLSS 5 for now (tested on an RX 9070 XT, driver 32.0.32029.2010). NeuralHub 0.9.0 or later, with NVIDIA's DLSS files imported into it: <code>nvngx_dlssnr.dll</code> (DLSS 5), <code>nvngx_dlss.dll</code> (DLSS SR) and <code>nvngx_dlssg.dll</code> (DLSS FG). The setup kit installs NeuralHub and imports the files for you (section 4A).</li>
+  <li><b>Internet</b> while the setup kit runs, so it can download what is missing. Without internet, the full kit still installs chiaki-ng, but only with the DLSS files already on the PC.</li>
+  <li><b>Display:</b> 4x frame generation needs a refresh rate of at least 4 times the game's frame rate (see section 8).</li>
+</ul>
+
+<h2><span class="n">3</span>Downloads</h2>
+<p>Release page: <b>github.com/windystrife/chiaki-ng-Ultimate/releases</b>, release <b>1.10.0-dlss5.7</b>. If you cannot open it, ask whoever sent you this guide for the files below.</p>
+<table>
+  <tr><th>File</th><th>Use it for</th></tr>
+  <tr><td><code>chiaki-dlss5-setup-full.zip</code></td><td>The setup kit for NVIDIA and AMD cards, with the build inside (about 260 MB). No GitHub account needed (sections 4A, 5A).</td></tr>
+  <tr><td><code>chiaki-dlss5-setup.zip</code></td><td>The small setup kit; downloads the build from GitHub</td></tr>
+  <tr><td><code>chiaki-ng-1.10.0-dlss5.7-win_x64-portable.zip</code></td><td>Unzip and run, for both kinds of card (by hand: sections 4B, 5B)</td></tr>
+  <tr><td><code>chiaki-ng-1.10.0-dlss5.7-win_x64-setup.exe</code></td><td>Windows installer (NVIDIA, by hand). On AMD, use the setup kit or the portable build.</td></tr>
+  <tr><td><code>SHA256SUMS.txt</code></td><td>Checksums of the downloads</td></tr>
+</table>
+
+<h2><span class="n">4</span>Setup on AMD <span class="tag amd">AMD</span></h2>
+<h3>4A. Setup kit (recommended)</h3>
+<ol class="steps">
+  <li>Unzip <code>chiaki-dlss5-setup-full.zip</code> (or the small <code>chiaki-dlss5-setup.zip</code>) and double-click <code>setup.cmd</code>.</li>
+  <li>Answer its questions (Enter picks the default). If NeuralHub's window is open, close it when the kit asks. When it finishes there is a <b>chiaki-ng DLSS5</b> shortcut on the desktop and in the Start menu.</li>
+  <li>Start chiaki-ng and connect to the PS5: DLSS 5 and frame generation are already on (section 6).</li>
+</ol>
+<p>The kit, step by step:</p>
+<ul>
+  <li>Checks the graphics card and its driver, and warns if the driver is older than the one tested (32.0.32029.2010). On a PC with an NVIDIA card, see section 5A.</li>
+  <li>Gets the build: the zip that comes with the kit (full version), or a newer one from GitHub when there is one. It checks the SHA256 and installs to <code>%LOCALAPPDATA%\Programs\chiaki-ng-dlss5</code>. Run it again to update: your NeuralHub settings and loader stay.</li>
+  <li><b>NeuralHub:</b> if it is missing, the kit downloads the newest installer from NeuralHub's official releases (<b>github.com/danielblnc/DLSS-NR-on-AMD</b>), checks it against the SHA256 that GitHub lists for it, installs it for your Windows user without questions, then opens NeuralHub for a few seconds so it sets up its runtime.</li>
+  <li><b>DLSS files:</b> imports <code>nvngx_dlss.dll</code> and <code>nvngx_dlssg.dll</code> (they come with chiaki-ng) and <code>nvngx_dlssnr.dll</code> into NeuralHub, the same way NeuralHub's Import button does. It finds <code>nvngx_dlssnr.dll</code> on your PC or downloads it, as described in section 5A. DLSS files you imported before stay unless the kit has a newer version.</li>
+  <li><b>Loader:</b> takes NeuralHub's loader out of NeuralHub itself, so no game needs to be set up in NeuralHub first (it falls back to game folders and Steam libraries). It copies the loader as <code>dxgi.dll</code> next to <code>chiaki.exe</code>, then writes the <code>neuralhub.ini</code> that runs fastest with chiaki-ng (section 4B). A <code>neuralhub.ini</code> you changed in NeuralHub's panel stays.</li>
+  <li>If MSI Afterburner / RivaTuner is installed, it offers a <code>chiaki.exe</code> profile with hooking off. Windows asks for admin rights.</li>
+  <li>Turns on DLSS 5 and frame generation in chiaki-ng's settings, after asking, with the rest of the configuration that runs fastest on AMD (section 6). Settings you changed yourself stay.</li>
+</ul>
+<div class="box"><p>NeuralHub's licence does not allow redistribution, so the kit does not contain NeuralHub or its loader. It downloads NeuralHub from its author's official GitHub releases and takes the loader from that install.</p></div>
+<table>
+  <tr><th>Option (after <code>setup.cmd</code>)</th><th>Effect</th></tr>
+  <tr><td><code>-Dir "D:\Games\chiaki-dlss5"</code></td><td>Install somewhere else (a folder you can write to, not Program Files)</td></tr>
+  <tr><td><code>-Upscaler FSR</code></td><td>Upscale with the driver's FSR 4 instead of DLSS-SR. About 3 ms cheaper; better on slower cards.</td></tr>
+  <tr><td><code>-Offline</code></td><td>Download nothing: use only the zip that comes with the kit (full version) and the DLSS files already on the PC</td></tr>
+  <tr><td><code>-NoDownload</code></td><td>Download neither NeuralHub nor <code>nvngx_dlssnr.dll</code>; use only copies on the PC</td></tr>
+  <tr><td><code>-NoSettings</code></td><td>Leave chiaki-ng's settings as they are</td></tr>
+  <tr><td><code>-Zip file.zip</code></td><td>Use another portable zip, no download</td></tr>
+  <tr><td><code>-LoaderDir "game folder"</code></td><td>Point to the loader if the kit cannot take it from NeuralHub</td></tr>
+</table>
+
+<h3>4B. By hand</h3>
+<ol class="steps">
+  <li>Unzip the portable build into a folder you can write to, for example <code>D:\Games\chiaki-ng-dlss5</code>. Not under Program Files: NeuralHub writes <code>neuralhub.ini</code> and its log next to <code>chiaki.exe</code>.</li>
+  <li>Copy <code>dxgi.dll</code> from a game folder where NeuralHub installed its loader (next to the game's exe) to the folder of <code>chiaki.exe</code>.</li>
+  <li>Create <code>neuralhub.ini</code> next to <code>chiaki.exe</code> with the lines below: the settings that run fastest with chiaki-ng. Leave out the last four lines (on the right) to use the driver's FSR 4.
+<div class="two"><pre>[Compatibility]
+GpuSpoof=Streamline
+[DLSS-NR]
+Model=CC
+SkinStructureIntensity=1
+ToneIntensity=1
+Style=Natural
+ToneCurve=ACES</pre><pre>[FrameGeneration]
+MultiplierMode=Dynamic
+Multiplier=3x
+[Upscaling]
+Provider=DLSS-SR
+[DLSS-SR]
+Model=M</pre></div></li>
+  <li>In chiaki-ng, set the values in section 6 (the box <i>AMD: the configuration that runs fastest</i>).</li>
+  <li>If you use MSI Afterburner / RivaTuner: add a profile for <code>chiaki.exe</code> with <b>Application detection level = None</b>, or close RivaTuner while you play (section 10).</li>
+</ol>
+
+<h2><span class="n">5</span>Setup on NVIDIA <span class="tag nv">NVIDIA</span></h2>
+<h3>5A. Setup kit (recommended)</h3>
+<ol class="steps">
+  <li>Unzip <code>chiaki-dlss5-setup-full.zip</code> (or the small <code>chiaki-dlss5-setup.zip</code>) and double-click <code>setup.cmd</code>.</li>
+  <li>Answer its questions (Enter picks the default). When it finishes there is a <b>chiaki-ng DLSS5</b> shortcut on the desktop and in the Start menu.</li>
+  <li>Start chiaki-ng and connect to the PS5: DLSS 5 and frame generation are already on (section 6).</li>
+</ol>
+<p>The kit gets and installs the build as in section 4A and checks the driver (DLSS 5 needs 610 or newer). Then it gets <code>nvngx_dlssnr.dll</code> (DLSS NR):</p>
+<ul>
+  <li><b>On your PC first:</b> next to <code>setup.cmd</code>, in older chiaki-ng folders, NeuralHub's store, the caches of RHI (ReShade HDR Installer) and DLSS5 Easy Installer, <code>%LOCALAPPDATA%\Programs</code>, Program Files, Downloads, the desktop, and the folders right under each drive's root.</li>
+  <li><b>Online:</b> it reads the DLSS list that RHI uses (<b>github.com/RankFTW/RHI</b>; the files are on <b>github.com/RankFTW/rhi-repo</b>). If the PC has no copy, or the list has a newer version, the kit offers to download it (a 190 MB zip; the DLL is 276 MB).</li>
+  <li><b>Checks:</b> the zip must match the SHA256 that GitHub lists for it. Version 310.9.16 must also be byte for byte the build tested with chiaki-ng (the build that runs on RTX 20 to 50 cards; NVIDIA did not sign it). A newer version is used straight away only if NVIDIA signed it; otherwise the kit asks first.</li>
+  <li>It copies the file as <code>nvngx_dlssnr.dll</code> next to <code>chiaki.exe</code> and keeps it on updates. Without it the kit still finishes: DLSS FG, DLSS SR and RTX VSR work without it.</li>
+</ul>
+<p>If the install folder still has NeuralHub's <code>dxgi.dll</code> (from an AMD setup), the kit offers to rename it to <code>dxgi.dll.bak</code>.</p>
+<p><b>RTX 20 and RTX 30:</b> these cards have no DLSS FG of their own. The kit offers <b>MFG Unlocker</b> (<b>github.com/dashdogy/MFG-Unlocker</b>, MIT licence, not made by NVIDIA): it downloads release 1.7.1 (3 MB), checks it against the SHA256 tested with chiaki-ng and puts it next to <code>chiaki.exe</code> as <code>version.dll</code>. chiaki-ng then runs DLSS FG through NVIDIA Streamline (its files come with chiaki-ng). Say no, and the kit picks Flow frame generation. A copy you saved next to <code>setup.cmd</code> (<code>MFGUnlocker.dll</code> or the release zip) is used without downloading.</p>
+<p>Last, it turns on DLSS 5 and frame generation in chiaki-ng's settings, after asking (section 6).</p>
+<table>
+  <tr><th>Option (after <code>setup.cmd</code>)</th><th>Effect</th></tr>
+  <tr><td><code>-DlssNr "D:\Downloads\nvngx_dlssnr.dll"</code></td><td>Use this <code>nvngx_dlssnr.dll</code></td></tr>
+  <tr><td><code>-NoDownload</code></td><td>Never download <code>nvngx_dlssnr.dll</code>; use only copies on the PC</td></tr>
+  <tr><td><code>-Dir</code>, <code>-Offline</code>, <code>-Zip</code>, <code>-NoSettings</code></td><td>As in section 4A</td></tr>
+</table>
+<div class="box"><p><code>nvngx_dlssnr.dll</code> is not in the public DLSS SDK, so the kit does not contain it. The download comes from RHI's repository on GitHub, not from NVIDIA, and only after the checks above.</p></div>
+<h3>5B. By hand</h3>
+<ol class="steps">
+  <li>Run <code>setup.exe</code>, or unzip the portable build.</li>
+  <li>Copy <code>nvngx_dlssnr.dll</code> next to <code>chiaki.exe</code>. That folder already has <code>nvngx.dll_dlssnr.dll</code> (chiaki-ng's gate): keep it and do not rename any file.</li>
+  <li>Optional: Settings → Video → <b>NVIDIA Runtime</b> → <i>Download NVIDIA VFG + RTX VSR runtime (~420 MB)</i>, for RTX Video Super Resolution and NVIDIA VFG. Restart chiaki-ng afterwards.</li>
+  <li>RTX 20 / RTX 30, for DLSS FG: download <code>MFGUnlocker-v1.7.1.zip</code> from <b>github.com/dashdogy/MFG-Unlocker</b> and copy <code>MFGUnlocker.dll</code> from it next to <code>chiaki.exe</code> as <code>version.dll</code>. Delete <code>version.dll</code> to stop it.</li>
+</ol>
+<div class="box warn"><p>NVIDIA PCs do not need NeuralHub. Do not copy NeuralHub's <code>dxgi.dll</code> to an NVIDIA PC.</p></div>
+
+<h2><span class="n">6</span>Turning the features on</h2>
+<p>Open <b>Settings → Video</b>, or <b>Ctrl+O → Enhancement</b> while streaming. The setup kit already sets <i>DLSS Neural Rendering</i>, <i>DLSS NR Upscaling</i> and <i>Frame Generation</i> as below, and the multiplier to 4x on a display of 120 Hz or more (2x below that) unless you picked one before.</p>
+<table>
+  <tr><th style="width:30%">Setting</th><th style="width:34%">Choose</th><th>Notes</th></tr>
+  <tr><td>DLSS Neural Rendering</td><td>DLSS 5 Neural Rendering via D3D12</td><td>Turns DLSS 5 on</td></tr>
+  <tr><td>DLSS NR Upscaling</td><td>Up to 2x toward the window</td><td>A 1080p stream on a 4K screen gets 2x. On <i>Off</i>, DLSS stays at 1080p.</td></tr>
+  <tr><td>DLSS NR Model (NVIDIA)</td><td>CC or HT</td><td>HT is lighter on NVIDIA. On AMD the model is chosen in NeuralHub's panel, and there CC is faster than HT.</td></tr>
+  <tr><td>Frame Generation</td><td>NVIDIA DLSS Frame Generation</td><td>With DLSS 5 on (or on AMD) this runs through D3D12 by itself. You can also pick <i>DLSS Frame Generation via D3D12</i>. RTX 20 and RTX 30: with MFG Unlocker the kit picks <i>DLSS Frame Generation via D3D12</i>, without it <i>Flow Frame Generation (any GPU)</i>.</td></tr>
+  <tr><td>Frame Generation Multiplier</td><td>2x / 3x / 4x</td><td>Capped by the display (section 8)</td></tr>
+  <tr><td>Frame Delivery / Renderer Backend</td><td>Direct Mapping / Vulkan</td><td>The defaults. Frame generation needs both.</td></tr>
+</table>
+<div class="box"><p><span class="tag amd">AMD</span> <b>AMD: the configuration that runs fastest</b> (RX 9070 XT, 150 Hz display: a 30 fps stream × 4 = 120 fps). The kit sets it; values you changed yourself stay.</p>
+<ul>
+  <li><b>chiaki-ng:</b> remote stream (over the internet) 1080p at 30 fps, bitrate 30 Mbps for local and remote, codec H.265, DLSS 5 on with <i>Up to 2x toward the window</i>, <i>DLSS Frame Generation via D3D12</i> at 4x, RCAS sharpening 60, stats overlay <i>Full</i>.</li>
+  <li><b>NeuralHub</b> (<code>neuralhub.ini</code>, or the End panel): DLSS-NR model Small (CC), style Natural, tone curve ACES, skin structure and tone intensity 1.00; upscaling DLSS-SR preset M; frame generation DLSS-FG with the multiplier on Dynamic, so it follows the multiplier chiaki-ng asks for.</li>
+</ul></div>
+<figure><img src="img/enhancement_on_off.jpg" alt="Enhancement: DLSS 5 off and on"><figcaption>Ctrl+O → Enhancement while streaming. Left: <i>DLSS Neural Rendering</i> = Off, and the <i>Active</i> line shows only DLSS FG. Right: DLSS 5 on, and the <i>Active</i> line shows <i>DLSS NR → 2160p</i>. A change applies at once.</figcaption></figure>
+<p class="small">The picture can freeze for 1–4 seconds at the start of a stream while the DLSS networks start. On first run, Windows Firewall asks: allow private networks.</p>
+
+<h2><span class="n">7</span>While streaming</h2>
+<ul>
+  <li><b>Ctrl+O</b>: the stream menu. Its <b>Enhancement</b> button has the settings from section 6 and <b>Stats Overlay</b>.</li>
+  <li><b>Stats Overlay</b> (Default or Full): a <i>GPU</i> row with the card that renders the stream, stream fps / display fps, a <i>DLSS NR → 2160p</i> line with the GPU time, and the frame generation backend that runs (with DLSS 5 on, or on AMD: <i>DLSS FG D3D12</i>). Compact fits it all on one line, without the GPU row.</li>
+  <li><b>End</b>: opens the panel. AMD: NeuralHub's panel. NVIDIA: chiaki-ng's <b>RTX settings</b> panel. While it is open, its keys do not reach the PS5.</li>
+  <li><b>RTX settings button</b>: move the mouse over the stream and the button shows at the top right. Click it to open chiaki-ng's RTX settings panel, on AMD and NVIDIA alike. The panel works with the mouse and the keyboard.</li>
+</ul>
+<figure><img src="img/amd_neuralhub_panel.jpg" alt="NeuralHub panel"><figcaption><span class="tag amd">AMD</span> NeuralHub's panel (End) on the chiaki-ng window while streaming GTA VI. On the right, chiaki-ng's stats overlay names the card in its GPU row: an RX 9070 XT (driver 32.0.32029.2010, NeuralHub 0.9.0).</figcaption></figure>
+<figure><img src="img/amd_rtx_settings_panel.jpg" alt="RTX settings panel on AMD" style="max-width:70%"><figcaption><span class="tag amd">AMD</span> chiaki-ng's RTX settings panel, opened with the on-screen button: DLSS 5 on/off, upscaling, sharpness, the stats overlay and frame generation. DLSS 5's model and controls are in NeuralHub's panel (End).</figcaption></figure>
+<figure><img src="img/nvidia_dlss5_panel.png" alt="DLSS 5 panel" style="max-width:46%"><figcaption>chiaki-ng's RTX settings panel (RTX 5090)</figcaption></figure>
+<table>
+  <tr><th style="width:17%">Key</th><th style="width:45%"><span class="tag amd">AMD</span> NeuralHub panel</th><th>RTX settings panel (chiaki-ng)</th></tr>
+  <tr><td><span class="k">↑</span> <span class="k">↓</span></td><td>Choose a row</td><td>Choose a row</td></tr>
+  <tr><td><span class="k">←</span> <span class="k">→</span></td><td>Change the value (applies at once, saved to <code>neuralhub.ini</code>)</td><td>Change the value (applies at once)</td></tr>
+  <tr><td><span class="k">Tab</span></td><td></td><td>Change tab: RTX, Eye Candy</td></tr>
+  <tr><td><span class="k">PgUp</span> <span class="k">PgDn</span></td><td>Change tab: Neural rendering, Upscaling, Ray reconstruction, Frame generation, Compatibility</td><td>Change the pass being edited (NVIDIA)</td></tr>
+  <tr><td><span class="k">Backspace</span></td><td>Reset to the default</td><td>Reset to the default</td></tr>
+  <tr><td><span class="k">End</span></td><td>Close</td><td>Close (Esc too)</td></tr>
+</table>
+<ul>
+  <li><b>RTX settings panel:</b> the <i>RTX</i> tab has DLSS 5 on/off, upscaling to the window, sharpness, the stats overlay and frame generation (Off / 2x / 3x / 4x) on every GPU. On NVIDIA it adds the model, the number of passes and each pass's controls. The <i>Eye Candy</i> tab: RTX VSR, frame generation clean-up, stats overlay style and position, border fill.</li>
+  <li><b>AMD:</b> the <i>Neural rendering</i> tab sets the model (CC/HT), quality, structure intensity, tone, style and passes. The <i>Upscaling</i> tab picks DLSS-SR or FSR; keep model <b>M</b>.</li>
+  <li><b>NVIDIA:</b> runs 1 to 3 passes in a row. Each pass has a preset (Default / Natural / Cinematic), Intensity, Local structure, Local tone, Automatic mask and Skin structure. Each pass adds about 3 ms with CC and 1.8 ms with HT (RTX 5090, 1080p).</li>
+</ul>
+
+<h2><span class="n">8</span>4x frame generation</h2>
+<p>chiaki-ng never outputs more frames than the display shows. The multiplier you get is the smallest of: the one you pick, (refresh rate ÷ the game's fps), and the card's maximum. A PS5 streams at most 60 fps; for 30 fps games chiaki-ng drops the repeated frames before generating.</p>
+<table>
+  <tr><th>Display</th><th class="c">30 fps game</th><th class="c">60 fps game</th></tr>
+  <tr><td>60 Hz</td><td class="c">2x → 60 fps</td><td class="c">none</td></tr>
+  <tr><td>120 Hz</td><td class="c">4x → 120 fps</td><td class="c">2x → 120 fps</td></tr>
+  <tr><td>144–165 Hz</td><td class="c">4x → 120 fps</td><td class="c">2x → 120 fps</td></tr>
+  <tr><td>180 Hz</td><td class="c">4x → 120 fps</td><td class="c">3x → 180 fps</td></tr>
+  <tr><td>240 Hz</td><td class="c">4x → 120 fps</td><td class="c">4x → 240 fps</td></tr>
+</table>
+<ul>
+  <li><span class="tag nv">NVIDIA</span> DLSS FG 3x and 4x need an RTX 50 card. RTX 40 gets 2x. From 5.6, with DLSS 5 on, DLSS FG goes straight to D3D12 and runs alongside presentation, as on AMD. 5.5 and older tried Vulkan DLSS FG first: NVIDIA's driver refuses it once DLSS 5 runs on D3D12, so frame generation reached D3D12 only after a failed attempt, and when it was already running on Vulkan before DLSS 5 came on, it stayed there, outside the pipelined path that 4x needs.</li>
+  <li><span class="tag nv">NVIDIA</span> RTX 20 and RTX 30 cards have no DLSS FG of their own. MFG Unlocker opens it only for programs that use NVIDIA Streamline, so from 5.7 chiaki-ng goes through Streamline when MFG Unlocker is next to <code>chiaki.exe</code> as <code>version.dll</code> (section 5). On an RTX 3070 (test tool) the card makes the generated frames one after another, about 5 ms each at 720p and 8.5 ms at 1080p: 2x at 1080p, 4x at 720p. When the card falls behind the multiplier you picked, chiaki-ng lowers it by itself and tries again later; the log says <i>Streamline: the GPU keeps up with N generated frames</i>. DLSS FG runs while the chiaki-ng window has the focus. Without MFG Unlocker use <i>Flow Frame Generation (any GPU)</i>, 2x to 4x.</li>
+  <li><span class="tag amd">AMD</span> DLSS FG through NeuralHub goes up to 4x.</li>
+  <li>Frame generation adds about half a stream frame of latency. For fast-reaction games, 2x is the better choice.</li>
+  <li>When the display holds the multiplier below the one you picked, the stats overlay says why, e.g. <i>DLSS FG D3D12 2x (4x needs 120 Hz, display 60 Hz)</i>. This is not a fault: the card still makes 4x, the display just cannot show that many frames.</li>
+</ul>
+<figure><img src="img/fg_refresh_hint.jpg" alt="The stats overlay says why frame generation runs 2x" style="max-width:60%"><figcaption><span class="tag amd">AMD</span> 4x picked on a 150 Hz display with a 60 fps stream: the stats overlay reads <i>DLSS FG D3D12 2x (4x needs 240 Hz, display 150 Hz)</i>. On the RX 9070 XT with DLSS 5 to 4K, a 60 fps stream at 2x shows about 100 fps rather than 120: the card is at its limit.</figcaption></figure>
+<figure><img src="img/fg4x_before_after.jpg" alt="4x before and after 5.5"><figcaption><span class="tag amd">AMD</span> The same GTA VI scene, 30 fps stream, 4x, 150 Hz display. 5.4 ran DLSS 5 and frame generation one after the other while presenting, so some generated frames were dropped: 30 → 90 fps. From 5.5 the next stream frame's DLSS 5 and frame generation run on D3D12 while the generated frames are presented: 30 → 118 fps.</figcaption></figure>
+<div class="box"><p><b>For real 4x:</b> the display's refresh rate must be at least 4 times the stream's fps. A 60 fps stream needs a 240 Hz display (240 fps out). On a 120–165 Hz display, pick <b>FPS 30</b> in Settings → Video (or play a 30 fps game) for 4x → 120 fps. For a 60 fps game, though, 2x of 60 fps also gives 120 fps with a cleaner picture and less latency, so on a 120–165 Hz display keep 60 fps and 2x. On AMD with DLSS 5 to 4K, though, a 30 fps stream at 4x is smoother (about 118 fps against about 100 fps). Through Parsec the virtual display usually runs at 60 Hz, so the most you get is 2x of a 30 fps stream.</p></div>
+<figure><img src="img/amd_neuralhub_fg.jpg" alt="NeuralHub's Frame generation tab"><figcaption><span class="tag amd">AMD</span> NeuralHub's <i>Frame generation</i> tab while streaming GTA VI on a 150 Hz screen: DLSS-FG 2x, 47 fps × 2 = 94 fps. The stats overlay shows <i>DLSS FG D3D12 2x</i>.</figcaption></figure>
+
+<h2><span class="n">9</span>Measured cost</h2>
+<p>GPU time per frame, 1080p stream upscaled to 4K. A 60 fps stream has 16.7 ms per frame.</p>
+<table>
+  <tr><th>Card</th><th>Setup</th><th class="c">GPU per frame</th></tr>
+  <tr><td>RTX 5090</td><td>DLSS 5 CC + DLSS SR</td><td class="c">4.0 ms</td></tr>
+  <tr><td>RTX 5090</td><td>DLSS 5 HT + DLSS SR</td><td class="c">2.7 ms</td></tr>
+  <tr><td>RX 9070 XT</td><td>DLSS 5 CC + FSR 4 (driver)</td><td class="c">5.8 ms</td></tr>
+  <tr><td>RX 9070 XT</td><td>DLSS 5 CC + DLSS-SR (NeuralHub)</td><td class="c">9.0 ms</td></tr>
+  <tr><td>RX 9070 XT</td><td>DLSS FG through D3D12, per generated frame</td><td class="c">~2.7 ms (1080p), ~4.5 ms (1440p)</td></tr>
+  <tr><td>RTX 3070</td><td>DLSS 5 CC at 1080p, no upscaling (test tool)</td><td class="c">32.8 ms</td></tr>
+  <tr><td>RTX 3070</td><td>DLSS 5 CC at 720p + DLSS SR to 1080p (test tool)</td><td class="c">19.2 ms</td></tr>
+  <tr><td>RTX 3070</td><td>Flow FG 4x at 1080p (test tool)</td><td class="c">~4.4 ms</td></tr>
+  <tr><td>RTX 3070</td><td>DLSS FG through Streamline (MFG Unlocker), per generated frame (test tool)</td><td class="c">~5 ms (720p), ~8.5 ms (1080p)</td></tr>
+</table>
+<p class="small">A real PS5 stream on the RX 9070 XT (48 minutes, no errors): DLSS-SR about 4.1 ms and DLSS 5 about 4.5 ms per frame. HDR adds 0.1–0.6 ms. The RTX 3070 rows come from chiaki-ng's test tool, not a real stream (driver 610.88): DLSS 5 on a 1080p stream only just fits 30 fps, so on RTX 30 cards pick a 720p stream for 60 fps or for frame generation on top.</p>
+
+<h2><span class="n">10</span>Troubleshooting</h2>
+<table style="break-inside: auto">
+  <tr><th style="width:24%">Symptom</th><th style="width:40%">Cause</th><th>Fix</th></tr>
+  <tr><td>chiaki-ng closes a few seconds after start (AMD)</td><td>RivaTuner (bundled with MSI Afterburner) hooks chiaki-ng</td><td>A <code>chiaki.exe</code> profile with hooking off (the kit can make it), or close RivaTuner</td></tr>
+  <tr><td>Afterburner shows no FPS for chiaki-ng</td><td>The profile above turns hooking off</td><td>Use chiaki-ng's Stats Overlay (Ctrl+O → Enhancement)</td></tr>
+  <tr><td>No window after starting it (rare, AMD)</td><td>NeuralHub got stuck installing its hooks</td><td>Task Manager → End task on <code>chiaki.exe</code>, start it again</td></tr>
+  <tr><td>DLSS stays at 1080p (overlay shows no "→ 2160p")</td><td><i>DLSS NR Upscaling</i> is on <i>Off</i>, or the window is not large enough for 1.5x</td><td>Set <i>Up to 2x toward the window</i> (applies at once); play full screen</td></tr>
+  <tr><td>DLSS neural rendering does not run</td><td>AMD: <code>dxgi.dll</code> / <code>neuralhub.ini</code> missing next to <code>chiaki.exe</code>, or <code>nvngx_dlssnr.dll</code> not imported into NeuralHub. NVIDIA: <code>nvngx_dlssnr.dll</code> missing, or a driver older than 610.</td><td>Run the kit again (sections 4A, 5A), or copy the files (sections 4B, 5B)</td></tr>
+  <tr><td>Frame generation does not run</td><td>5.3 and older on AMD with "NVIDIA DLSS FG" chosen. Or the display is below 2x the game's fps.</td><td>Use a newer build, or pick <i>DLSS Frame Generation via D3D12</i>. See section 8.</td></tr>
+  <tr><td>No DLSS FG on an RTX 20 or RTX 30 card</td><td>MFG Unlocker is not next to <code>chiaki.exe</code> as <code>version.dll</code>, or the build is 5.6 or older (no Streamline). While another window has the focus, the stream shows only the real frames.</td><td>Run the kit again (section 5A) or copy the file (section 5B); or pick <i>Flow Frame Generation (any GPU)</i></td></tr>
+  <tr><td>RTX 20 / RTX 30: DLSS FG runs 2x or 3x though 4x is picked</td><td>The card cannot make that many frames in time (4x at 1080p on an RTX 3070); chiaki-ng lowered it</td><td>Normal. For 4x pick a 720p stream</td></tr>
+  <tr><td>Picked 4x but the overlay shows 2x</td><td>The display's refresh rate is too low; the overlay says what 4x needs, e.g. <i>(4x needs 240 Hz, display 150 Hz)</i></td><td>Section 8: a higher refresh rate, or a 30 fps stream</td></tr>
+  <tr><td>Model K or L in the Upscaling tab (AMD) looks softer</td><td>NeuralHub refuses chiaki-ng's 2x upscale with K/L and hands it to FSR 4</td><td>Keep model M (the default)</td></tr>
+  <tr><td>Picture freezes 1–4 s at the start</td><td>The DLSS networks start</td><td>Normal</td></tr>
+  <tr><td>The kit cannot download NeuralHub or <code>nvngx_dlssnr.dll</code></td><td>No internet, or github.com / api.github.com blocked</td><td>Install NeuralHub from its release page and put <code>nvngx_dlssnr.dll</code> next to <code>setup.cmd</code>, then run <code>setup.cmd</code> again</td></tr>
+</table>
+<p><b>Reporting a problem:</b> send chiaki-ng's log (<code>%APPDATA%\Chiaki\Chiaki\log</code>). On AMD also send <code>dlssnr_on_amd.log</code> from the <code>chiaki.exe</code> folder, and <code>%TEMP%\chiaki-dlss5-setup.log</code> if setup failed.</p>
+
+<h2><span class="n">11</span>Licences</h2>
+<ul class="small">
+  <li>chiaki-ng: AGPL-3.0. This build is based on chiaki-ng and FzeNiX's enhanced fork (with work by Vizir13); see <code>NOTICE.md</code>.</li>
+  <li>NeuralHub (danielblnc): closed-source, no redistribution. Neither chiaki-ng nor the setup kit ships it or its loader; the kit downloads NeuralHub from its official GitHub releases.</li>
+  <li><code>nvngx_dlss.dll</code>, <code>nvngx_dlssg.dll</code>: NVIDIA DLSS SDK, redistributable. <code>nvngx_dlssnr.dll</code> is not shipped; the setup kit takes it from your PC or downloads it from the repository RHI uses (RHI by RankFTW, GPL-3.0).</li>
+  <li><code>sl.*.dll</code>: NVIDIA Streamline SDK 2.14.16, MIT. MFG Unlocker (dashdogy, MIT) is not shipped; the setup kit downloads it from its GitHub releases when you say yes.</li>
+  <li>The before / after shots, the Enhancement dialog and the NeuralHub panel come from a real PS5 stream (GTA VI) on an RX 9070 XT, 20 November 2026.</li>
+  <!--COMPARE-CREDIT-->
+</ul>
+
+</body>
+</html>

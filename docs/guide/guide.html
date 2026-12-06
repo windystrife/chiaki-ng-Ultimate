@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>chiaki-ng DLSS 5: hướng dẫn cài đặt</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 16mm 15mm; }
+  :root { --ink:#1b1f24; --mute:#5b6470; --line:#d9dee5; --soft:#f3f5f8; --acc:#0b6bcb; --nv:#4f8a10; --amd:#c4262e; --warn:#8a5a00; --warnbg:#fff6e0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin:0; color:var(--ink); background:#fff; font: 10pt/1.45 "Segoe UI", "Segoe UI Variable", Arial, sans-serif; }
+  h1 { font-size: 23pt; line-height:1.15; margin: 0 0 4px; letter-spacing: -0.3px; }
+  h2 { font-size: 14pt; margin: 20px 0 6px; padding-top: 6px; border-top: 2px solid var(--ink); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 14px 0 4px; break-after: avoid; }
+  h2 .n { color: var(--acc); margin-right: 6px; }
+  p { margin: 5px 0; }
+  ul, ol { margin: 4px 0 6px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  code, .k { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.8pt; background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; white-space: nowrap; }
+  pre { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.8pt; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px; margin: 6px 0; white-space: pre-wrap; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: 9.3pt; break-inside: avoid; }
+  tr { break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 3px 7px; border-bottom: 1px solid var(--line); }
+  th { background: var(--soft); font-weight: 600; border-bottom: 1px solid #b9c1cc; }
+  td.c, th.c { text-align: center; }
+  .cover { padding-bottom: 4px; margin-bottom: 4px; }
+  .sub { font-size: 11pt; color: var(--mute); margin: 2px 0 8px; }
+  .meta { font-size: 9pt; color: var(--mute); }
+  .tag { display:inline-block; font-size: 8pt; font-weight: 700; padding: 1px 6px; border-radius: 9px; color: #fff; vertical-align: 1px; }
+  .tag.nv { background: var(--nv); } .tag.amd { background: var(--amd); }
+  .box { border: 1px solid var(--line); border-left: 4px solid var(--acc); background: #f7fafd; padding: 6px 10px; margin: 8px 0; break-inside: avoid; }
+  .box.warn { border-left-color: #d89b00; background: var(--warnbg); }
+  .box p:first-child { margin-top: 0; } .box p:last-child { margin-bottom: 0; }
+  figure { margin: 8px 0; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 4px; }
+  figcaption { font-size: 8.8pt; color: var(--mute); margin-top: 3px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 26px; margin: 5px 0; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 18px; }
+  .toc { columns: 2; font-size: 9.5pt; margin: 8px 0 0; padding-left: 18px; }
+  .pb { break-before: page; }
+  .small { font-size: 8.8pt; color: var(--mute); }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>chiaki-ng DLSS 5: hướng dẫn cài đặt</h1>
+  <div class="sub">Chơi PS5 Remote Play với DLSS 5 Neural Rendering, upscale lên 4K và Frame Generation đến 4x, trên card <span class="tag nv">NVIDIA RTX</span> và card <span class="tag amd">AMD Radeon</span> (qua NeuralHub).</div>
+  <div class="meta">Bản chiaki-ng 1.10.0-dlss5.7 · cập nhật 21/11/2026 · đã thử trên RTX 5090 và RX 9070 XT, và bằng công cụ test trên RTX 3070 (DLSS 5, và DLSS FG qua Streamline với MFG Unlocker)</div>
+  <ol class="toc">
+    <li>Bản này có gì</li>
+    <li>Cần chuẩn bị</li>
+    <li>Tải về</li>
+    <li>Cài trên card AMD</li>
+    <li>Cài trên card NVIDIA</li>
+    <li>Bật tính năng trong chiaki-ng</li>
+    <li>Khi đang stream</li>
+    <li>Frame Generation 4x</li>
+    <li>Hiệu năng đo được</li>
+    <li>Sự cố thường gặp</li>
+    <li>Bản quyền</li>
+  </ol>
+</div>
+
+<h2><span class="n">1</span>Bản này có gì</h2>
+<p>chiaki-ng là ứng dụng PS5/PS4 Remote Play mã nguồn mở. Bản này thêm một cầu nối D3D12, để các tính năng DLSS chạy trên hình stream: trên card NVIDIA qua driver, trên card AMD qua NeuralHub (phần mềm riêng của tác giả danielblnc, chạy các mạng DLSS trên card AMD).</p>
+<table>
+  <tr><th>Tính năng</th><th><span class="tag nv">NVIDIA RTX</span></th><th><span class="tag amd">AMD Radeon</span></th></tr>
+  <tr><td>DLSS 5 Neural Rendering trên hình stream</td><td>Có (cần thêm <code>nvngx_dlssnr.dll</code>)</td><td>Có, NeuralHub chạy DLSS-NR</td></tr>
+  <tr><td>Upscale lên cửa sổ (1080p → 4K)</td><td>DLSS Super Resolution (có sẵn)</td><td>FSR 4 của driver, hoặc DLSS-SR của NeuralHub</td></tr>
+  <tr><td>Frame Generation</td><td>DLSS FG: 2x trên RTX 40, đến 4x trên RTX 50. RTX 20/30: DLSS FG với MFG Unlocker (qua Streamline; RTX 3070: 2x ở 1080p, 4x ở 720p), hoặc Flow FG, 2x đến 4x</td><td>DLSS FG qua D3D12 (NeuralHub): 2x đến 4x</td></tr>
+  <tr><td>Bảng chỉnh khi stream</td><td>Bảng RTX settings của chiaki-ng (End hoặc nút trên màn hình)</td><td>Bảng của NeuralHub như trong game (End), và bảng RTX settings (nút trên màn hình)</td></tr>
+  <tr><td>Stream HDR</td><td>Có</td><td>Có</td></tr>
+  <tr><td>RTX Video Super Resolution</td><td>Có (tải runtime trong Settings)</td><td>Không</td></tr>
+</table>
+<!--COMPARE-->
+
+<h2><span class="n">2</span>Cần chuẩn bị</h2>
+<ul>
+  <li><b>Máy:</b> Windows 64-bit: card NVIDIA dùng Windows 10 hoặc 11, card AMD cần Windows 11 (yêu cầu của NeuralHub). PS5 (hoặc PS4) đã bật Remote Play. PS5 nên cắm dây mạng.</li>
+  <li><b><span class="tag nv">NVIDIA</span></b> Card RTX, driver 610 trở lên (đã thử 621.14, và 610.88 trên RTX 3070). DLSS 5 cần file <code>nvngx_dlssnr.dll</code> (DLSS NR 310.9.16) của NVIDIA. File này không có trong DLSS SDK công khai nên chiaki-ng không kèm; bộ tự cài tìm file trên máy hoặc tải về (mục 5A). Không có nó thì DLSS FG, DLSS SR và RTX VSR vẫn chạy.</li>
+  <li><b><span class="tag amd">AMD</span></b> Card Radeon chạy được NeuralHub, trên Windows 11: RX 9000 và RX 7000 có đủ tính năng, RX 6000 hiện mới có DLSS 5 (đã thử RX 9070 XT, driver 32.0.32029.2010). NeuralHub 0.9.0 trở lên, đã nhập các file DLSS của NVIDIA: <code>nvngx_dlssnr.dll</code> (DLSS 5), <code>nvngx_dlss.dll</code> (DLSS SR), <code>nvngx_dlssg.dll</code> (DLSS FG). Bộ tự cài cài NeuralHub và nhập các file này giúp bạn (mục 4A).</li>
+  <li><b>Mạng internet</b> trong lúc chạy bộ tự cài, để nó tải phần còn thiếu. Không có mạng thì bản -full vẫn cài được chiaki-ng, nhưng chỉ dùng các file DLSS đã có sẵn trên máy.</li>
+  <li><b>Màn hình:</b> Frame Generation 4x cần tần số quét ít nhất 4 lần fps của game (xem mục 8).</li>
+</ul>
+
+<h2><span class="n">3</span>Tải về</h2>
+<p>Trang release: <b>github.com/windystrife/chiaki-ng-Ultimate/releases</b>, bản <b>1.10.0-dlss5.7</b>. Nếu không mở được trang này, xin người gửi hướng dẫn này các file bên dưới.</p>
+<table>
+  <tr><th>File</th><th>Dùng khi</th></tr>
+  <tr><td><code>chiaki-dlss5-setup-full.zip</code></td><td>Bộ tự cài cho cả card NVIDIA lẫn AMD, kèm sẵn bản build (khoảng 260 MB). Không cần tài khoản GitHub (mục 4A, 5A).</td></tr>
+  <tr><td><code>chiaki-dlss5-setup.zip</code></td><td>Bộ tự cài bản nhỏ, tự tải bản build từ GitHub</td></tr>
+  <tr><td><code>chiaki-ng-1.10.0-dlss5.7-win_x64-portable.zip</code></td><td>Bản giải nén là chạy, cho cả hai loại card (cài tay: mục 4B, 5B)</td></tr>
+  <tr><td><code>chiaki-ng-1.10.0-dlss5.7-win_x64-setup.exe</code></td><td>Bộ cài Windows (NVIDIA, cài tay). Trên AMD nên dùng bộ tự cài hoặc bản portable.</td></tr>
+  <tr><td><code>SHA256SUMS.txt</code></td><td>Mã kiểm tra file tải về</td></tr>
+</table>
+
+<h2><span class="n">4</span>Cài trên card AMD <span class="tag amd">AMD</span></h2>
+<h3>4A. Bộ tự cài (nên dùng)</h3>
+<ol class="steps">
+  <li>Giải nén <code>chiaki-dlss5-setup-full.zip</code> (hoặc bản nhỏ <code>chiaki-dlss5-setup.zip</code>) rồi nhấp đúp <code>setup.cmd</code>.</li>
+  <li>Trả lời các câu hỏi (Enter là chọn mặc định; thông báo của bộ cài bằng tiếng Anh). Nếu cửa sổ NeuralHub đang mở, đóng nó khi bộ cài nhắc. Xong sẽ có shortcut <b>chiaki-ng DLSS5</b> trên Desktop và Start menu.</li>
+  <li>Mở chiaki-ng và kết nối PS5: DLSS 5 và Frame Generation đã được bật sẵn (mục 6).</li>
+</ol>
+<p>Bộ cài làm lần lượt:</p>
+<ul>
+  <li>Kiểm tra card đồ hoạ và driver, báo nếu driver cũ hơn bản đã thử (32.0.32029.2010). Máy có card NVIDIA thì làm theo mục 5A.</li>
+  <li>Lấy bản build: dùng file zip đi kèm (bản -full), nếu GitHub có bản mới hơn thì tải bản đó. Kiểm SHA256, rồi cài vào <code>%LOCALAPPDATA%\Programs\chiaki-ng-dlss5</code>. Chạy lại để cập nhật: thiết lập NeuralHub và loader được giữ nguyên.</li>
+  <li><b>NeuralHub:</b> nếu máy chưa có, bộ cài tải bản cài mới nhất từ trang release chính thức của NeuralHub (<b>github.com/danielblnc/DLSS-NR-on-AMD</b>), so với mã SHA256 mà GitHub ghi cho file đó, cài im lặng cho tài khoản Windows của bạn, rồi mở NeuralHub vài giây để nó tự dựng runtime.</li>
+  <li><b>File DLSS:</b> nhập <code>nvngx_dlss.dll</code>, <code>nvngx_dlssg.dll</code> (đi kèm chiaki-ng) và <code>nvngx_dlssnr.dll</code> vào NeuralHub, giống nút Import của NeuralHub. <code>nvngx_dlssnr.dll</code> được tìm trên máy hoặc tải về như mục 5A. File DLSS bạn đã nhập trước đó được giữ, trừ khi bộ cài có bản mới hơn.</li>
+  <li><b>Loader:</b> lấy loader từ chính NeuralHub, nên không cần cài game nào qua NeuralHub trước (không được thì tìm trong thư mục game và thư viện Steam). Chép loader thành <code>dxgi.dll</code> cạnh <code>chiaki.exe</code>, rồi viết <code>neuralhub.ini</code> với thiết lập chạy nhanh nhất cho chiaki-ng (mục 4B). File <code>neuralhub.ini</code> bạn đã chỉnh trong bảng NeuralHub thì được giữ nguyên.</li>
+  <li>Nếu có MSI Afterburner / RivaTuner: đề nghị tạo profile tắt hook cho <code>chiaki.exe</code>. Windows sẽ hỏi quyền admin.</li>
+  <li>Bật DLSS 5 và Frame Generation trong thiết lập của chiaki-ng, có hỏi trước, kèm phần còn lại của cấu hình chạy nhanh nhất trên AMD (mục 6). Mục nào bạn đã tự chỉnh thì giữ nguyên.</li>
+</ul>
+<div class="box"><p>Giấy phép của NeuralHub không cho phân phối lại, nên bộ cài không chứa NeuralHub hay loader của nó. Bộ cài tải NeuralHub từ trang release chính thức của tác giả trên GitHub và lấy loader từ bản cài đó.</p></div>
+<table>
+  <tr><th>Tuỳ chọn (gõ sau <code>setup.cmd</code>)</th><th>Tác dụng</th></tr>
+  <tr><td><code>-Dir "D:\Games\chiaki-dlss5"</code></td><td>Cài vào thư mục khác (thư mục bạn có quyền ghi, không phải Program Files)</td></tr>
+  <tr><td><code>-Upscaler FSR</code></td><td>Upscale bằng FSR 4 của driver thay cho DLSS-SR. Nhẹ hơn khoảng 3 ms; nên chọn trên card yếu.</td></tr>
+  <tr><td><code>-Offline</code></td><td>Không tải gì: chỉ dùng file zip đi kèm (bản -full) và các file DLSS có sẵn trên máy</td></tr>
+  <tr><td><code>-NoDownload</code></td><td>Không tải NeuralHub lẫn <code>nvngx_dlssnr.dll</code>; chỉ dùng bản có sẵn trên máy</td></tr>
+  <tr><td><code>-NoSettings</code></td><td>Giữ nguyên thiết lập của chiaki-ng</td></tr>
+  <tr><td><code>-Zip file.zip</code></td><td>Dùng một file portable zip khác, không tải</td></tr>
+  <tr><td><code>-LoaderDir "thư mục game"</code></td><td>Chỉ chỗ có loader nếu bộ cài không lấy được từ NeuralHub</td></tr>
+</table>
+
+<h3>4B. Cài tay</h3>
+<ol class="steps">
+  <li>Giải nén bản portable vào một thư mục bạn có quyền ghi, ví dụ <code>D:\Games\chiaki-ng-dlss5</code>. Đừng để trong Program Files: NeuralHub ghi <code>neuralhub.ini</code> và log cạnh <code>chiaki.exe</code>.</li>
+  <li>Chép <code>dxgi.dll</code> từ thư mục game có loader NeuralHub (cạnh file exe của game) sang cạnh <code>chiaki.exe</code>.</li>
+  <li>Tạo file <code>neuralhub.ini</code> cạnh <code>chiaki.exe</code> với nội dung dưới đây: thiết lập chạy nhanh nhất cho chiaki-ng. Bỏ bốn dòng cuối (khung bên phải) nếu muốn dùng FSR 4 của driver.
+<div class="two"><pre>[Compatibility]
+GpuSpoof=Streamline
+[DLSS-NR]
+Model=CC
+SkinStructureIntensity=1
+ToneIntensity=1
+Style=Natural
+ToneCurve=ACES</pre><pre>[FrameGeneration]
+MultiplierMode=Dynamic
+Multiplier=3x
+[Upscaling]
+Provider=DLSS-SR
+[DLSS-SR]
+Model=M</pre></div></li>
+  <li>Trong chiaki-ng, chỉnh theo mục 6 (khung <i>AMD: cấu hình chạy nhanh nhất</i>).</li>
+  <li>Nếu dùng MSI Afterburner / RivaTuner: thêm profile cho <code>chiaki.exe</code> với <b>Application detection level = None</b>, hoặc tắt RivaTuner khi chơi (mục 10).</li>
+</ol>
+
+<h2><span class="n">5</span>Cài trên card NVIDIA <span class="tag nv">NVIDIA</span></h2>
+<h3>5A. Bộ tự cài (nên dùng)</h3>
+<ol class="steps">
+  <li>Giải nén <code>chiaki-dlss5-setup-full.zip</code> (hoặc bản nhỏ <code>chiaki-dlss5-setup.zip</code>) rồi nhấp đúp <code>setup.cmd</code>.</li>
+  <li>Trả lời các câu hỏi (Enter là chọn mặc định). Xong sẽ có shortcut <b>chiaki-ng DLSS5</b> trên Desktop và Start menu.</li>
+  <li>Mở chiaki-ng và kết nối PS5: DLSS 5 và Frame Generation đã được bật sẵn (mục 6).</li>
+</ol>
+<p>Bộ cài lấy bản build và cài như mục 4A, kiểm tra driver (DLSS 5 cần 610 trở lên), rồi lấy <code>nvngx_dlssnr.dll</code> (DLSS NR):</p>
+<ul>
+  <li><b>Tìm trên máy trước:</b> cạnh <code>setup.cmd</code>, trong các bản chiaki-ng cũ, kho của NeuralHub, bộ nhớ đệm của RHI (ReShade HDR Installer) và DLSS5 Easy Installer, <code>%LOCALAPPDATA%\Programs</code>, Program Files, Downloads, Desktop và các thư mục ngay dưới gốc ổ đĩa.</li>
+  <li><b>Trên mạng:</b> đọc danh sách DLSS mà RHI dùng (<b>github.com/RankFTW/RHI</b>; file nằm ở <b>github.com/RankFTW/rhi-repo</b>). Nếu máy chưa có file, hoặc danh sách có bản mới hơn, bộ cài đề nghị tải (file zip 190 MB; DLL 276 MB).</li>
+  <li><b>Kiểm tra:</b> file zip phải khớp mã SHA256 mà GitHub ghi cho nó. Bản 310.9.16 còn phải giống từng byte bản đã thử với chiaki-ng (bản chạy trên card RTX 20 đến 50; NVIDIA không ký bản này). Bản mới hơn chỉ được dùng ngay nếu có chữ ký của NVIDIA; nếu không, bộ cài hỏi bạn trước.</li>
+  <li>Chép file thành <code>nvngx_dlssnr.dll</code> cạnh <code>chiaki.exe</code> và giữ nguyên khi cập nhật. Không có file thì bộ cài vẫn cài xong: DLSS FG, DLSS SR và RTX VSR vẫn chạy.</li>
+</ul>
+<p>Nếu thư mục cài còn <code>dxgi.dll</code> của NeuralHub (từ một lần cài cho AMD), bộ cài đề nghị đổi tên thành <code>dxgi.dll.bak</code>.</p>
+<p><b>RTX 20 và RTX 30:</b> các card này không tự có DLSS FG. Bộ tự cài đề nghị dùng <b>MFG Unlocker</b> (<b>github.com/dashdogy/MFG-Unlocker</b>, giấy phép MIT, không phải của NVIDIA): tải bản 1.7.1 (3 MB), kiểm tra mã SHA256 đã thử với chiaki-ng rồi đặt cạnh <code>chiaki.exe</code> với tên <code>version.dll</code>. Khi đó chiaki-ng chạy DLSS FG qua NVIDIA Streamline (các file Streamline đi kèm chiaki-ng). Nếu trả lời không, bộ cài chọn Flow Frame Generation. Nếu bạn đã để sẵn <code>MFGUnlocker.dll</code> hoặc file zip của bản release cạnh <code>setup.cmd</code> thì bộ cài dùng luôn, không tải.</p>
+<p>Cuối cùng, nó bật DLSS 5 và Frame Generation trong thiết lập của chiaki-ng, có hỏi trước (mục 6).</p>
+<table>
+  <tr><th>Tuỳ chọn (gõ sau <code>setup.cmd</code>)</th><th>Tác dụng</th></tr>
+  <tr><td><code>-DlssNr "D:\Tải về\nvngx_dlssnr.dll"</code></td><td>Dùng file <code>nvngx_dlssnr.dll</code> này</td></tr>
+  <tr><td><code>-NoDownload</code></td><td>Không bao giờ tải <code>nvngx_dlssnr.dll</code>; chỉ dùng bản có sẵn trên máy</td></tr>
+  <tr><td><code>-Dir</code>, <code>-Offline</code>, <code>-Zip</code>, <code>-NoSettings</code></td><td>Như mục 4A</td></tr>
+</table>
+<div class="box"><p><code>nvngx_dlssnr.dll</code> không có trong DLSS SDK công khai, nên bộ cài không chứa file này. File tải về lấy từ kho của RHI trên GitHub, không phải từ NVIDIA, và chỉ được dùng sau các bước kiểm tra ở trên.</p></div>
+<h3>5B. Cài tay</h3>
+<ol class="steps">
+  <li>Chạy <code>setup.exe</code>, hoặc giải nén bản portable.</li>
+  <li>Chép <code>nvngx_dlssnr.dll</code> vào cạnh <code>chiaki.exe</code>. Thư mục đó đã có sẵn <code>nvngx.dll_dlssnr.dll</code> (cổng nối của chiaki-ng): giữ nguyên, đừng đổi tên file nào.</li>
+  <li>Tuỳ chọn: Settings → Video → <b>NVIDIA Runtime</b> → <i>Download NVIDIA VFG + RTX VSR runtime (~420 MB)</i>, để có RTX Video Super Resolution và NVIDIA VFG. Tải xong thì mở lại chiaki-ng.</li>
+  <li>RTX 20 / RTX 30, muốn có DLSS FG: tải <code>MFGUnlocker-v1.7.1.zip</code> từ <b>github.com/dashdogy/MFG-Unlocker</b>, chép <code>MFGUnlocker.dll</code> trong đó ra cạnh <code>chiaki.exe</code> và đặt tên là <code>version.dll</code>. Muốn tắt thì xoá <code>version.dll</code>.</li>
+</ol>
+<div class="box warn"><p>Máy NVIDIA không cần NeuralHub. Đừng chép <code>dxgi.dll</code> của NeuralHub sang máy NVIDIA.</p></div>
+
+<h2><span class="n">6</span>Bật tính năng trong chiaki-ng</h2>
+<p>Vào <b>Settings → Video</b>. Đang stream thì mở bằng <b>Ctrl+O → Enhancement</b>. Bộ tự cài đã chỉnh sẵn <i>DLSS Neural Rendering</i>, <i>DLSS NR Upscaling</i> và <i>Frame Generation</i> như bảng dưới, và chọn hệ số 4x nếu màn hình từ 120 Hz trở lên (dưới mức đó là 2x), trừ khi bạn đã chọn hệ số từ trước.</p>
+<table>
+  <tr><th style="width:30%">Mục</th><th style="width:34%">Chọn</th><th>Ghi chú</th></tr>
+  <tr><td>DLSS Neural Rendering</td><td>DLSS 5 Neural Rendering via D3D12</td><td>Bật DLSS 5</td></tr>
+  <tr><td>DLSS NR Upscaling</td><td>Up to 2x toward the window</td><td>Stream 1080p trên màn 4K được nhân 2x. Để <i>Off</i> thì DLSS chỉ chạy ở 1080p.</td></tr>
+  <tr><td>DLSS NR Model (NVIDIA)</td><td>CC hoặc HT</td><td>HT nhẹ hơn trên NVIDIA. AMD chọn model trong bảng NeuralHub; trên AMD thì CC nhanh hơn HT.</td></tr>
+  <tr><td>Frame Generation</td><td>NVIDIA DLSS Frame Generation</td><td>Khi bật DLSS 5 (hoặc trên AMD), mục này tự chạy qua D3D12. Có thể chọn thẳng <i>DLSS Frame Generation via D3D12</i>. Card RTX 20 và RTX 30: có MFG Unlocker thì bộ tự cài chọn <i>DLSS Frame Generation via D3D12</i>, không có thì chọn <i>Flow Frame Generation (any GPU)</i>.</td></tr>
+  <tr><td>Frame Generation Multiplier</td><td>2x / 3x / 4x</td><td>Bị giới hạn theo màn hình (mục 8)</td></tr>
+  <tr><td>Frame Delivery / Renderer Backend</td><td>Direct Mapping / Vulkan</td><td>Mặc định. Frame Generation cần cả hai.</td></tr>
+</table>
+<div class="box"><p><span class="tag amd">AMD</span> <b>AMD: cấu hình chạy nhanh nhất</b> (RX 9070 XT, màn 150 Hz: stream 30 fps × 4 = 120 fps). Bộ tự cài đặt sẵn cấu hình này; mục nào bạn đã tự chỉnh thì giữ nguyên.</p>
+<ul>
+  <li><b>chiaki-ng:</b> stream remote (qua internet) 1080p, 30 fps; bitrate 30 Mbps cho cả local và remote; codec H.265; bật DLSS 5 với <i>Up to 2x toward the window</i>; <i>DLSS Frame Generation via D3D12</i> 4x; làm nét RCAS 60; Stats Overlay kiểu <i>Full</i>.</li>
+  <li><b>NeuralHub</b> (<code>neuralhub.ini</code>, hoặc bảng End): DLSS-NR model Small (CC), style Natural, tone curve ACES, skin structure và tone intensity 1.00; upscale DLSS-SR preset M; frame generation DLSS-FG với multiplier Dynamic, tức là theo hệ số chiaki-ng yêu cầu.</li>
+</ul></div>
+<figure><img src="img/enhancement_on_off.jpg" alt="Enhancement: DLSS 5 tắt và bật"><figcaption>Ctrl+O → Enhancement khi đang stream. Trái: <i>DLSS Neural Rendering</i> = Off, dòng <i>Active</i> chỉ còn DLSS FG. Phải: bật DLSS 5, dòng <i>Active</i> có <i>DLSS NR → 2160p</i>. Đổi xong là áp dụng ngay.</figcaption></figure>
+<p class="small">Lúc bắt đầu stream hình có thể đứng 1–4 giây khi các mạng DLSS khởi động. Lần đầu chạy, Windows Firewall sẽ hỏi: cho phép mạng Private.</p>
+
+<h2><span class="n">7</span>Khi đang stream</h2>
+<ul>
+  <li><b>Ctrl+O</b>: menu stream, nút <b>Enhancement</b> chứa các mục ở mục 6 và <b>Stats Overlay</b>.</li>
+  <li><b>Stats Overlay</b> (Default hoặc Full): dòng <i>GPU</i> ghi tên card đang render, fps stream / fps hiển thị, dòng <i>DLSS NR → 2160p</i> kèm thời gian GPU, và tên bộ FG đang chạy (khi bật DLSS 5, hoặc trên AMD, là <i>DLSS FG D3D12</i>). Kiểu Compact gói gọn trong một dòng, không có dòng GPU.</li>
+  <li><b>End</b>: mở bảng chỉnh. AMD: bảng của NeuralHub. NVIDIA: bảng <b>RTX settings</b> của chiaki-ng. Trong lúc bảng mở, các phím của bảng không truyền sang PS5.</li>
+  <li><b>Nút RTX settings</b>: rê chuột trên hình stream thì nút hiện ở góc trên bên phải. Bấm vào để mở bảng RTX settings của chiaki-ng, trên cả AMD và NVIDIA. Bảng dùng được cả chuột lẫn bàn phím.</li>
+</ul>
+<figure><img src="img/amd_neuralhub_panel.jpg" alt="Bảng NeuralHub"><figcaption><span class="tag amd">AMD</span> Bảng của NeuralHub (End) trên cửa sổ chiaki-ng khi stream GTA VI. Stats Overlay của chiaki-ng bên phải ghi tên card ở dòng GPU: RX 9070 XT (driver 32.0.32029.2010, NeuralHub 0.9.0).</figcaption></figure>
+<figure><img src="img/amd_rtx_settings_panel.jpg" alt="Bảng RTX settings trên AMD" style="max-width:70%"><figcaption><span class="tag amd">AMD</span> Bảng RTX settings của chiaki-ng, mở bằng nút trên màn hình: bật/tắt DLSS 5, upscale, độ nét, Stats Overlay và Frame generation. Model và các chỉnh của DLSS 5 nằm trong bảng NeuralHub (End).</figcaption></figure>
+<figure><img src="img/nvidia_dlss5_panel.png" alt="Bảng DLSS 5" style="max-width:46%"><figcaption>Bảng RTX settings của chiaki-ng (RTX 5090)</figcaption></figure>
+<table>
+  <tr><th style="width:17%">Phím</th><th style="width:45%"><span class="tag amd">AMD</span> bảng NeuralHub</th><th>Bảng RTX settings (chiaki-ng)</th></tr>
+  <tr><td><span class="k">↑</span> <span class="k">↓</span></td><td>Chọn dòng</td><td>Chọn dòng</td></tr>
+  <tr><td><span class="k">←</span> <span class="k">→</span></td><td>Đổi giá trị (áp dụng ngay, tự lưu vào <code>neuralhub.ini</code>)</td><td>Đổi giá trị (áp dụng ngay)</td></tr>
+  <tr><td><span class="k">Tab</span></td><td></td><td>Đổi tab: RTX, Eye Candy</td></tr>
+  <tr><td><span class="k">PgUp</span> <span class="k">PgDn</span></td><td>Đổi tab: Neural rendering, Upscaling, Ray reconstruction, Frame generation, Compatibility</td><td>Đổi lượt (pass) đang chỉnh (NVIDIA)</td></tr>
+  <tr><td><span class="k">Backspace</span></td><td>Trả về mặc định</td><td>Trả về mặc định</td></tr>
+  <tr><td><span class="k">End</span></td><td>Đóng bảng</td><td>Đóng bảng (Esc cũng được)</td></tr>
+</table>
+<ul>
+  <li><b>Bảng RTX settings:</b> tab <i>RTX</i> có bật/tắt DLSS 5, upscale lên cửa sổ, độ nét (Sharpness), Stats Overlay và Frame generation (Off / 2x / 3x / 4x) trên mọi card. Trên NVIDIA có thêm model, số lượt và các chỉnh của từng lượt. Tab <i>Eye Candy</i>: RTX VSR, clean-up của FG, kiểu và vị trí Stats Overlay, viền.</li>
+  <li><b>AMD:</b> tab <i>Neural rendering</i> chỉnh Model (CC/HT), Quality, Structure intensity, Tone, Style, Passes. Tab <i>Upscaling</i> chọn DLSS-SR hoặc FSR; để Model <b>M</b>.</li>
+  <li><b>NVIDIA:</b> chạy 1 đến 3 lượt nối nhau. Mỗi lượt có Preset (Default / Natural / Cinematic), Intensity, Local structure, Local tone, Automatic mask, Skin structure. Mỗi lượt thêm khoảng 3 ms với CC, 1,8 ms với HT (RTX 5090, 1080p).</li>
+</ul>
+
+<h2><span class="n">8</span>Frame Generation 4x</h2>
+<p>chiaki-ng không xuất nhiều khung hơn số màn hình hiển thị được. Hệ số thật = nhỏ nhất của: hệ số bạn chọn, (tần số quét ÷ fps của game), và mức tối đa của card. PS5 stream tối đa 60 fps; với game 30 fps, chiaki-ng bỏ các khung lặp rồi mới nhân.</p>
+<table>
+  <tr><th>Màn hình</th><th class="c">Game 30 fps</th><th class="c">Game 60 fps</th></tr>
+  <tr><td>60 Hz</td><td class="c">2x → 60 fps</td><td class="c">không nhân</td></tr>
+  <tr><td>120 Hz</td><td class="c">4x → 120 fps</td><td class="c">2x → 120 fps</td></tr>
+  <tr><td>144–165 Hz</td><td class="c">4x → 120 fps</td><td class="c">2x → 120 fps</td></tr>
+  <tr><td>180 Hz</td><td class="c">4x → 120 fps</td><td class="c">3x → 180 fps</td></tr>
+  <tr><td>240 Hz</td><td class="c">4x → 120 fps</td><td class="c">4x → 240 fps</td></tr>
+</table>
+<ul>
+  <li><span class="tag nv">NVIDIA</span> DLSS FG 3x và 4x cần RTX 50. RTX 40 chỉ được 2x. Từ 5.6, khi bật DLSS 5, DLSS FG chạy thẳng qua D3D12, song song với việc hiển thị như trên AMD. Bản 5.5 trở về trước thử DLSS FG trên Vulkan trước: driver NVIDIA không cho tạo khi DLSS 5 đã chạy trên D3D12, nên FG chỉ sang D3D12 sau một lần lỗi, còn nếu FG đã chạy trên Vulkan từ trước khi bật DLSS 5 thì nó ở lại Vulkan, ngoài đường song song mà 4x cần.</li>
+  <li><span class="tag nv">NVIDIA</span> Card RTX 20 và RTX 30 không tự có DLSS FG. MFG Unlocker chỉ mở nó cho chương trình dùng NVIDIA Streamline, nên từ bản 5.7 chiaki-ng chạy qua Streamline khi có MFG Unlocker cạnh <code>chiaki.exe</code> với tên <code>version.dll</code> (mục 5). Trên RTX 3070 (công cụ test), card làm lần lượt từng khung sinh thêm, mỗi khung khoảng 5 ms ở 720p và 8,5 ms ở 1080p: được 2x ở 1080p, 4x ở 720p. Khi card không theo kịp hệ số bạn chọn, chiaki-ng tự hạ xuống và lát sau thử lại; log ghi <i>Streamline: the GPU keeps up with N generated frames</i>. DLSS FG chỉ chạy khi cửa sổ chiaki-ng đang được chọn (focus). Không có MFG Unlocker thì dùng <i>Flow Frame Generation (any GPU)</i>, 2x đến 4x.</li>
+  <li><span class="tag amd">AMD</span> DLSS FG qua NeuralHub được đến 4x.</li>
+  <li>FG thêm khoảng nửa khung stream độ trễ. Trò chơi cần phản xạ nhanh thì nên dùng 2x.</li>
+  <li>Khi màn hình giữ hệ số thấp hơn mức bạn chọn, Stats Overlay ghi rõ lý do, ví dụ <i>DLSS FG D3D12 2x (4x needs 120 Hz, display 60 Hz)</i>. Đây không phải lỗi: card vẫn sinh được 4x, chỉ là màn hình không hiện hết số khung đó.</li>
+</ul>
+<figure><img src="img/fg_refresh_hint.jpg" alt="Stats Overlay ghi lý do FG chỉ chạy 2x" style="max-width:60%"><figcaption><span class="tag amd">AMD</span> Chọn 4x trên màn 150 Hz với stream 60 fps: Stats Overlay ghi <i>DLSS FG D3D12 2x (4x needs 240 Hz, display 150 Hz)</i>. Trên RX 9070 XT với DLSS 5 lên 4K, stream 60 fps với 2x hiện khoảng 100 fps chứ không phải 120: card đã chạy hết sức.</figcaption></figure>
+<figure><img src="img/fg4x_before_after.jpg" alt="4x trước và sau bản 5.5"><figcaption><span class="tag amd">AMD</span> Cùng một cảnh GTA VI, stream 30 fps, 4x, màn 150 Hz. Bản 5.4 chạy DLSS 5 rồi FG nối tiếp nhau trong lúc hiển thị, nên một phần khung sinh ra bị bỏ: 30 → 90 fps. Từ 5.5, DLSS 5 và FG của khung stream tiếp theo chạy trên D3D12 song song với việc hiển thị các khung đã sinh: 30 → 118 fps.</figcaption></figure>
+<div class="box"><p><b>Muốn chạy 4x thật:</b> cần màn hình có tần số quét ít nhất 4 lần fps của stream. Stream 60 fps cần màn 240 Hz (ra 240 fps). Màn 120–165 Hz thì chọn <b>FPS 30</b> trong Settings → Video (hoặc game chạy 30 fps), sẽ ra 4x → 120 fps. Nhưng với game 60 fps, 2x từ 60 fps cũng ra 120 fps, hình đẹp hơn và trễ ít hơn, nên trên màn 120–165 Hz cứ để 60 fps và 2x. Riêng AMD với DLSS 5 lên 4K thì stream 30 fps với 4x mượt hơn (khoảng 118 fps so với khoảng 100 fps). Chơi qua Parsec thì màn ảo của Parsec thường chỉ 60 Hz, nên tối đa là 2x của stream 30 fps.</p></div>
+<figure><img src="img/amd_neuralhub_fg.jpg" alt="Tab Frame generation của NeuralHub"><figcaption><span class="tag amd">AMD</span> Tab <i>Frame generation</i> của NeuralHub khi stream GTA VI trên màn 150 Hz: DLSS-FG 2x, 47 fps × 2 = 94 fps. Stats Overlay ghi <i>DLSS FG D3D12 2x</i>.</figcaption></figure>
+
+<h2><span class="n">9</span>Hiệu năng đo được</h2>
+<p>Thời gian GPU mỗi khung hình, stream 1080p upscale lên 4K. Stream 60 fps có 16,7 ms cho mỗi khung.</p>
+<table>
+  <tr><th>Card</th><th>Cấu hình</th><th class="c">GPU / khung</th></tr>
+  <tr><td>RTX 5090</td><td>DLSS 5 CC + DLSS SR</td><td class="c">4,0 ms</td></tr>
+  <tr><td>RTX 5090</td><td>DLSS 5 HT + DLSS SR</td><td class="c">2,7 ms</td></tr>
+  <tr><td>RX 9070 XT</td><td>DLSS 5 CC + FSR 4 (driver)</td><td class="c">5,8 ms</td></tr>
+  <tr><td>RX 9070 XT</td><td>DLSS 5 CC + DLSS-SR (NeuralHub)</td><td class="c">9,0 ms</td></tr>
+  <tr><td>RX 9070 XT</td><td>DLSS FG qua D3D12, mỗi khung sinh thêm</td><td class="c">~2,7 ms (1080p), ~4,5 ms (1440p)</td></tr>
+  <tr><td>RTX 3070</td><td>DLSS 5 CC ở 1080p, không upscale (công cụ test)</td><td class="c">32,8 ms</td></tr>
+  <tr><td>RTX 3070</td><td>DLSS 5 CC ở 720p + DLSS SR lên 1080p (công cụ test)</td><td class="c">19,2 ms</td></tr>
+  <tr><td>RTX 3070</td><td>Flow FG 4x ở 1080p (công cụ test)</td><td class="c">~4,4 ms</td></tr>
+  <tr><td>RTX 3070</td><td>DLSS FG qua Streamline (MFG Unlocker), mỗi khung sinh thêm (công cụ test)</td><td class="c">~5 ms (720p), ~8,5 ms (1080p)</td></tr>
+</table>
+<p class="small">Stream PS5 thật trên RX 9070 XT (48 phút, không lỗi): DLSS-SR khoảng 4,1 ms và DLSS 5 khoảng 4,5 ms mỗi khung. HDR tốn thêm 0,1–0,6 ms. Các dòng RTX 3070 đo bằng công cụ test của chiaki-ng, không phải stream thật (driver 610.88): DLSS 5 với stream 1080p chỉ vừa đủ 30 fps, nên trên card RTX 30 hãy chọn stream 720p nếu muốn 60 fps hoặc bật thêm Frame Generation.</p>
+
+<h2><span class="n">10</span>Sự cố thường gặp</h2>
+<table style="break-inside: auto">
+  <tr><th style="width:24%">Hiện tượng</th><th style="width:40%">Nguyên nhân</th><th>Cách sửa</th></tr>
+  <tr><td>chiaki-ng tự tắt vài giây sau khi mở (AMD)</td><td>RivaTuner (đi kèm MSI Afterburner) hook vào chiaki-ng</td><td>Profile cho <code>chiaki.exe</code> với hook tắt (bộ tự cài làm được), hoặc tắt RivaTuner</td></tr>
+  <tr><td>Afterburner không hiện FPS của chiaki-ng</td><td>Do profile tắt hook ở trên</td><td>Dùng Stats Overlay của chiaki-ng (Ctrl+O → Enhancement)</td></tr>
+  <tr><td>Bấm mở mà không thấy cửa sổ (hiếm, AMD)</td><td>NeuralHub kẹt lúc cài hook</td><td>Task Manager → End task <code>chiaki.exe</code>, mở lại</td></tr>
+  <tr><td>DLSS chỉ ở 1080p (overlay không có "→ 2160p")</td><td>Mục <i>DLSS NR Upscaling</i> đang là <i>Off</i>, hoặc cửa sổ chưa đủ lớn để nhân 1,5x</td><td>Chọn <i>Up to 2x toward the window</i> (áp dụng ngay), chơi toàn màn hình</td></tr>
+  <tr><td>DLSS Neural Rendering không chạy</td><td>AMD: thiếu <code>dxgi.dll</code> / <code>neuralhub.ini</code> cạnh <code>chiaki.exe</code>, hoặc NeuralHub chưa nhập <code>nvngx_dlssnr.dll</code>. NVIDIA: thiếu <code>nvngx_dlssnr.dll</code> hoặc driver cũ hơn 610.</td><td>Chạy lại bộ tự cài (mục 4A, 5A), hoặc chép đủ file (mục 4B, 5B)</td></tr>
+  <tr><td>Frame Generation không chạy</td><td>Bản 5.3 trở về trước trên AMD chọn "NVIDIA DLSS FG". Hoặc màn hình chưa đủ 2 lần fps của game.</td><td>Dùng bản mới, hoặc chọn <i>DLSS Frame Generation via D3D12</i>. Xem mục 8.</td></tr>
+  <tr><td>Card RTX 20 hoặc RTX 30 không có DLSS FG</td><td>Chưa có MFG Unlocker cạnh <code>chiaki.exe</code> với tên <code>version.dll</code>, hoặc bản 5.6 trở về trước (chưa có Streamline). Khi cửa sổ khác đang được chọn, stream chỉ hiện khung thật.</td><td>Chạy lại bộ tự cài (mục 5A) hoặc chép file (mục 5B); hoặc chọn <i>Flow Frame Generation (any GPU)</i></td></tr>
+  <tr><td>RTX 20 / RTX 30: DLSS FG chạy 2x hoặc 3x dù đã chọn 4x</td><td>Card không làm kịp chừng ấy khung (4x ở 1080p trên RTX 3070); chiaki-ng đã tự hạ xuống</td><td>Bình thường. Muốn 4x thì chọn stream 720p</td></tr>
+  <tr><td>Chọn 4x nhưng overlay ghi 2x</td><td>Tần số quét của màn hình chưa đủ; overlay ghi 4x cần bao nhiêu, ví dụ <i>(4x needs 240 Hz, display 150 Hz)</i></td><td>Mục 8: màn hình tần số cao hơn, hoặc stream 30 fps</td></tr>
+  <tr><td>Chọn Model K hoặc L ở tab Upscaling (AMD) thì hình mềm đi</td><td>NeuralHub từ chối upscale 2x của chiaki-ng với K/L và chuyển sang FSR 4</td><td>Để Model M (mặc định)</td></tr>
+  <tr><td>Hình đứng 1–4 giây lúc bắt đầu</td><td>Các mạng DLSS khởi động</td><td>Bình thường</td></tr>
+  <tr><td>Bộ cài không tải được NeuralHub hay <code>nvngx_dlssnr.dll</code></td><td>Không có mạng, hoặc github.com / api.github.com bị chặn</td><td>Cài NeuralHub từ trang release của nó và để <code>nvngx_dlssnr.dll</code> cạnh <code>setup.cmd</code>, rồi chạy lại <code>setup.cmd</code></td></tr>
+</table>
+<p><b>Báo lỗi:</b> gửi log của chiaki-ng (<code>%APPDATA%\Chiaki\Chiaki\log</code>). Trên AMD gửi thêm <code>dlssnr_on_amd.log</code> trong thư mục <code>chiaki.exe</code>, và <code>%TEMP%\chiaki-dlss5-setup.log</code> nếu lỗi lúc cài.</p>
+
+<h2><span class="n">11</span>Bản quyền</h2>
+<ul class="small">
+  <li>chiaki-ng: AGPL-3.0. Bản này dựa trên chiaki-ng và bản enhanced của FzeNiX (cùng phần của Vizir13); xem <code>NOTICE.md</code>.</li>
+  <li>NeuralHub (danielblnc): phần mềm đóng, không được phân phối lại. chiaki-ng và bộ tự cài không kèm nó, cũng không kèm loader của nó; bộ tự cài tải NeuralHub từ trang release chính thức trên GitHub.</li>
+  <li><code>nvngx_dlss.dll</code>, <code>nvngx_dlssg.dll</code>: NVIDIA DLSS SDK, được phép kèm theo. <code>nvngx_dlssnr.dll</code> không kèm; bộ tự cài lấy file này từ máy bạn hoặc tải từ kho mà RHI dùng (RHI của RankFTW, GPL-3.0).</li>
+  <li><code>sl.*.dll</code>: NVIDIA Streamline SDK 2.14.16, MIT. MFG Unlocker (dashdogy, MIT) không kèm; bộ tự cài tải nó từ trang release trên GitHub khi bạn đồng ý.</li>
+  <li>Ảnh trước / sau, hộp Enhancement và bảng NeuralHub chụp từ stream PS5 thật (GTA VI) trên RX 9070 XT, ngày 20/11/2026.</li>
+  <!--COMPARE-CREDIT-->
+</ul>
+
+</body>
+</html>
