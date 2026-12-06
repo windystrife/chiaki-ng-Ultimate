@@ -1,0 +1,1 @@
+GTA VI trên RTX 5090, cắt 1:1: stream PS5 1080p, màn hình 5K. Trái: DLSS 5 tắt, chỉ có RTX Video Super Resolution. Phải: DLSS 5 bật và DLSS SR lên 2160p.

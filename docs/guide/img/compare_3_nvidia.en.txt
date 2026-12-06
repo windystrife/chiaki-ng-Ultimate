@@ -1,0 +1,1 @@
+GTA VI on an RTX 5090, 1:1 crop: PS5 stream at 1080p, 5K screen. Left: DLSS 5 off, RTX Video Super Resolution only. Right: DLSS 5 on with DLSS SR to 2160p.

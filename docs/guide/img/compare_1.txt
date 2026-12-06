@@ -1,0 +1,1 @@
+GTA VI qua chiaki-ng trên RX 9070 XT, cùng một khung hình đang pause: stream PS5 1080p, màn hình 4K. Trái: DLSS 5 tắt. Phải: DLSS 5 bật (NeuralHub, Model CC, Style Natural, Tone curve ACES) và DLSS-SR lên 2160p. Cả hai đều chạy DLSS FG D3D12.

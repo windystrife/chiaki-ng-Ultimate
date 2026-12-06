@@ -1,0 +1,1 @@
+GTA VI through chiaki-ng on an RX 9070 XT, the same paused frame: PS5 stream at 1080p, 4K screen. Left: DLSS 5 off. Right: DLSS 5 on (NeuralHub, Model CC, Style Natural, Tone curve ACES) with DLSS-SR to 2160p. Both run DLSS FG D3D12.

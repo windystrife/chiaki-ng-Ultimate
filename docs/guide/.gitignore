@@ -1,0 +1,3 @@
+*.pdf
+_pages_*/
+_build_*.html
